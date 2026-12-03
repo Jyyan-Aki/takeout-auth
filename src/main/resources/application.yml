@@ -10,7 +10,8 @@ spring:
     # 独立数据库 takeout_auth，只放 employee 和 user 两张表
     url: jdbc:mysql://localhost:3306/takeout_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
-    password: "078899"
+    # 这里填写你自己本地数据库的密码（占位符，运行前请替换为真实密码，勿提交真实密码）
+    password: "your_password"
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
