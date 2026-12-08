@@ -10,26 +10,25 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * 全局异常处理
  *
- * 三种异常在这里被「翻译」成统一的 Result：
- *   1. BusinessException        —— 业务规则不满足（验证码错、密码错、账号禁用）
- *   2. 参数校验异常              —— @Valid 不通过（手机号格式不对、字段为空）
+ * 在这里把各种异常「翻译」成统一的 Result：
+ *   1. BusinessException        —— 业务规则不满足，带上对应的状态码（密码错 4001、锁定、禁用……）
+ *   2. 参数校验异常              —— @Valid 不通过（用户名为空、手机号格式不对），统一返回 400
  *   3. DuplicateKeyException    —— 数据库唯一索引冲突（并发注册同一手机号）
- *
- * 注意第 3 条：这就是「数据库兜底」真正生效的地方。
- * 应用层查重没拦住，最终由唯一索引拦住，这里把异常转成一句人话。
+ *   4. Exception 兜底           —— 未预料到的系统异常
  */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** 业务异常：直接把消息返回给前端 */
+    /** 业务异常：带上异常里的状态码，没有则走业务失败码 */
     @ExceptionHandler(BusinessException.class)
     public Result<Void> handleBusiness(BusinessException e) {
-        log.warn("业务异常: {}", e.getMessage());
-        return Result.error(e.getMessage());
+        log.warn("业务异常: code={}, msg={}", e.getCode(), e.getMessage());
+        Integer code = e.getCode() != null ? e.getCode() : ResultCode.BUSINESS_ERROR.getCode();
+        return Result.error(code, e.getMessage());
     }
 
-    /** 参数校验失败：取出第一条校验消息，比如「手机号格式不正确」 */
+    /** 参数校验失败：取出第一条校验消息，统一返回 400（如用户名为空） */
     @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
     public Result<Void> handleValid(Exception e) {
         String msg = "参数校验失败";
@@ -38,7 +37,7 @@ public class GlobalExceptionHandler {
         } else if (e instanceof BindException ex && ex.getFieldError() != null) {
             msg = ex.getFieldError().getDefaultMessage();
         }
-        return Result.error(msg);
+        return Result.error(ResultCode.PARAM_ERROR, msg);
     }
 
     /** 唯一索引冲突：并发注册同一手机号时，第二条 insert 会走到这里 */

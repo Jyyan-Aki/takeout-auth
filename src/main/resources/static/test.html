@@ -83,7 +83,7 @@
     try {
       const r = await req('/admin/login', 'POST', { username, password });
       show('adminResult', r);
-      if (r.code === 1 && r.data && r.data.token) {
+      if (r.code === 200 && r.data && r.data.token) {
         localStorage.setItem('adminToken', r.data.token);
       }
     } catch (e) {
@@ -108,7 +108,7 @@
     try {
       const r = await req('/user/sendCode?phone=' + encodeURIComponent(phone), 'POST');
       show('userResult', r);
-      if (r.code === 1) {
+      if (r.code === 200) {
         document.getElementById('userCode').value = '';
         document.getElementById('userCode').placeholder = '请到后端控制台复制本次验证码';
       }
@@ -123,7 +123,7 @@
     try {
       const r = await req('/user/login', 'POST', { phone, code });
       show('userResult', r);
-      if (r.code === 1 && r.data && r.data.token) {
+      if (r.code === 200 && r.data && r.data.token) {
         localStorage.setItem('userToken', r.data.token);
       }
     } catch (e) {
