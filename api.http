@@ -184,3 +184,20 @@ token: {{userToken}}
 # 期望：code=401
 GET {{host}}/user/info
 token: {{adminToken}}
+
+
+### 18. 按编号查账号 —— 带令牌，账号存在
+# 期望：code=200，data 为该 id 的账号信息（密码已置 null）
+GET {{host}}/admin/employee/1
+token: {{adminToken}}
+
+
+### 19. 按编号查账号 —— 带令牌，账号不存在
+# 期望：code=200，data=null，不是 500
+GET {{host}}/admin/employee/999
+token: {{adminToken}}
+
+
+### 20. 按编号查账号 —— 不带令牌
+# 期望：code=401，msg=登录已失效，请重新登录
+GET {{host}}/admin/employee/1
