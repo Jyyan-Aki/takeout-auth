@@ -13,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -115,6 +116,25 @@ public class EmployeeService {
             e.setPassword(null);
         }
         return e;
+    }
+
+    /** 条件列表：name 模糊、status 精确，都可缺省；返回前同样抹掉密码 */
+    public List<Employee> list(String name, Integer status) {
+        List<Employee> list = employeeMapper.list(name, status);
+        if (list != null) {
+            list.forEach(e -> e.setPassword(null));
+        }
+        return list;
+    }
+
+    /**
+     * 批量停用：入参为空直接拦下，避免拼出空 in () 的非法 SQL。
+     */
+    public void disableByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "请选择要停用的账号");
+        }
+        employeeMapper.disableByIds(ids);
     }
 
     /**

@@ -49,4 +49,24 @@
         where username = #{username}
         <if test="excludeId != null">and id != #{excludeId}</if>
     </select>
+
+    <!-- 条件列表：name 模糊、status 精确，条件都可缺省；<where> 自动去掉多余的 and -->
+    <select id="list" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="status != null">and status = #{status}</if>
+        </where>
+        order by id
+    </select>
+
+    <!-- 批量停用：foreach 拼 in 列表，把这批账号的 status 置 0 -->
+    <update id="disableByIds">
+        update employee
+        set status = 0, update_time = now()
+        where id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

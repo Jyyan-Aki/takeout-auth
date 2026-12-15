@@ -7,9 +7,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 管理端账号创建接口
@@ -55,5 +59,27 @@ public class EmployeeController {
     @GetMapping("/employee/{id}")
     public Result<Employee> getById(@PathVariable("id") Long id) {
         return Result.success(employeeService.getById(id));
+    }
+
+    /**
+     * 带可选条件的账号列表
+     *
+     * name 模糊匹配姓名、status 精确匹配启用状态，两个查询参数都可缺省。
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(@RequestParam(required = false) String name,
+                                       @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
+    }
+
+    /**
+     * 批量停用
+     *
+     * 请求体是 id 数组，例如 [2, 4]。空数组由 service 拦下返回参数错误。
+     */
+    @PutMapping("/employees/disable")
+    public Result<Void> disable(@RequestBody List<Long> ids) {
+        employeeService.disableByIds(ids);
+        return Result.success("账号已停用", null);
     }
 }

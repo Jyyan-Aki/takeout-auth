@@ -201,3 +201,39 @@ token: {{adminToken}}
 ### 20. 按编号查账号 —— 不带令牌
 # 期望：code=401，msg=登录已失效，请重新登录
 GET {{host}}/admin/employee/1
+
+
+### 21. 条件列表 —— 不带条件查全部（正常）
+# 期望：code=200，data 为全部账号数组
+GET {{host}}/admin/employees
+token: {{adminToken}}
+
+
+### 22. 条件列表 —— 姓名 + 状态组合查询（正常）
+# 期望：code=200，data 只返回姓名含「王」且 status=1 的账号（王五）
+GET {{host}}/admin/employees?name=王&status=1
+token: {{adminToken}}
+
+
+### 23. 批量停用 —— 正常 id 数组（正常）
+# 期望：code=200，msg=账号已停用
+# 注意：这条会把 body 里 id 的账号置为停用；演示完可在数据库把对应 id 的 status 改回 1
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[2]
+
+
+### 24. 批量停用 —— 空数组（异常）
+# 期望：code=400，msg=请选择要停用的账号（空数组不能拼出空 in () 的非法 SQL）
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[]
+
+
+### 25. 条件列表 —— 不带令牌（异常）
+# 期望：code=401，msg=登录已失效，请重新登录
+GET {{host}}/admin/employees
