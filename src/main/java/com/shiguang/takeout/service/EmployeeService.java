@@ -138,6 +138,22 @@ public class EmployeeService {
     }
 
     /**
+     * 批量切换账号状态：启用 ↔ 停用。
+     *
+     * 翻转在 SQL 里用 1 - status 完成，不用先查再改，避免并发下两次请求互相覆盖。
+     * 受影响行数为 0 说明这些 id 一个都不存在，提示前端刷新。
+     */
+    public void toggleStatusByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "请选择要切换状态的账号");
+        }
+        int rows = employeeMapper.toggleStatusByIds(ids);
+        if (rows == 0) {
+            throw new BusinessException(ResultCode.BUSINESS_ERROR, "账号不存在，请刷新后重试");
+        }
+    }
+
+    /**
      * 新增账号（管理端的「注册」）
      *
      * 三个关键动作：

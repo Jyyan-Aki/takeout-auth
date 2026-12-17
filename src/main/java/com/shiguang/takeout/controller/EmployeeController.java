@@ -82,4 +82,16 @@ public class EmployeeController {
         employeeService.disableByIds(ids);
         return Result.success("账号已停用", null);
     }
+
+    /**
+     * 批量切换账号状态（启用 ↔ 停用）
+     *
+     * 请求体是 id 数组，例如 [2, 4]。原来是启用的会被停用，原来是停用的会被启用。
+     * 空数组由 service 拦下返回参数错误；id 全都不存在时返回业务提示。
+     */
+    @PutMapping("/employees/toggle")
+    public Result<Void> toggle(@RequestBody List<Long> ids) {
+        employeeService.toggleStatusByIds(ids);
+        return Result.success("账号状态已切换", null);
+    }
 }

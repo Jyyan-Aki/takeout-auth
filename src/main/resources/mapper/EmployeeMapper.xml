@@ -69,4 +69,14 @@
             #{id}
         </foreach>
     </update>
+
+    <!-- 批量切换状态：1 - status 直接在 SQL 里翻转，1 变 0、0 变 1 -->
+    <update id="toggleStatusByIds">
+        update employee
+        set status = 1 - status, update_time = now()
+        where id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

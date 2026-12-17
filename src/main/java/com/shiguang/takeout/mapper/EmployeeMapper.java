@@ -36,4 +36,7 @@ public interface EmployeeMapper {
 
     /** 批量停用：把给定 id 集合的 status 置 0，返回受影响行数 */
     int disableByIds(@Param("ids") List<Long> ids);
+
+    /** 批量切换状态：把给定 id 集合的 status 在 1 和 0 之间翻转，返回受影响行数 */
+    int toggleStatusByIds(@Param("ids") List<Long> ids);
 }

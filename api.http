@@ -237,3 +237,39 @@ token: {{adminToken}}
 ### 25. 条件列表 —— 不带令牌（异常）
 # 期望：code=401，msg=登录已失效，请重新登录
 GET {{host}}/admin/employees
+
+
+### 26. 批量切换状态 —— 正常 id 数组（正常）
+# 期望：code=200，msg=账号状态已切换
+# 注意：启用变停用、停用变启用；连点两次会切回原状态
+PUT {{host}}/admin/employees/toggle
+Content-Type: application/json
+token: {{adminToken}}
+
+[2]
+
+
+### 27. 批量切换状态 —— 空数组（异常）
+# 期望：code=400，msg=请选择要切换状态的账号
+PUT {{host}}/admin/employees/toggle
+Content-Type: application/json
+token: {{adminToken}}
+
+[]
+
+
+### 28. 批量切换状态 —— id 全都不存在（异常）
+# 期望：code=0，msg=账号不存在，请刷新后重试
+PUT {{host}}/admin/employees/toggle
+Content-Type: application/json
+token: {{adminToken}}
+
+[999]
+
+
+### 29. 批量切换状态 —— 不带令牌（异常）
+# 期望：code=401，msg=登录已失效，请重新登录
+PUT {{host}}/admin/employees/toggle
+Content-Type: application/json
+
+[2]
